@@ -1,6 +1,7 @@
-# AI Chat — multi-tab live streaming
+# AI Chat: multi-tab live streaming
 
-Stack: **uv · Pydantic AI · FastAPI · AG-UI · Angular 22**.
+Stack: **uv · Pydantic AI · FastAPI · AG-UI · Angular 22**, on top of
+[threadcast](https://github.com/vincentrivet/threadcast).
 Open the same conversation in several tabs, browsers or devices: the agent's answer streams live in all of them.
 
 ## Install
@@ -19,6 +20,10 @@ copy .env.example .env
 cd ..\frontend
 npm install
 ```
+
+> The backend installs [threadcast](https://github.com/vincentrivet/threadcast) from GitHub. While that
+> repository is private, `uv sync` needs git access to it. To move to its latest version, run
+> `uv lock --upgrade-package threadcast` in `backend`.
 
 > If `uv run` fails with `uv trampoline failed to canonicalize script path`, the `.venv` launchers
 > point to a stale location (common when the project folder moves). Run
@@ -76,14 +81,10 @@ own environment variables:
 | Cancel | `POST /api/threads/{id}/runs/{run_id}/cancel` | Stops the run from any tab. The partial answer is kept |
 | Threads | `GET/POST /api/threads`, `GET/DELETE /api/threads/{id}` | List, create, inspect (incl. `active_run_id`), delete |
 
-- `backend/app/streaming/runner.py` runs `AGUIAdapter(...).run_stream()` (Pydantic AI → AG-UI events)
-  and publishes every event to the thread's channel. It also broadcasts the user's message, so tabs
-  other than the sender see it immediately.
-- `backend/app/streaming/broker.py` sends each event to every subscriber, numbers the events (SSE
-  `id:`), and buffers the current run. A late joiner gets a *snapshot plus a replay of the run so
-  far*. A reconnecting tab (`Last-Event-ID`) gets only the events it missed. Event ids include a
-  per-channel epoch, so an id from before a server restart gets a fresh snapshot. A slow tab is
-  dropped and reconnects, so it can never block the agent.
+- [threadcast](https://github.com/vincentrivet/threadcast) does the backend side. It runs the agent,
+  publishes every AG-UI event to every tab, including the user's message, and lets tabs join mid-answer
+  or resume after the last event they received. This app gives it an agent and a store in
+  `backend/app/main.py`.
 - `frontend/src/app/core/thread-stream.service.ts` keeps a stream open only while its tab is visible,
   because browsers allow about 6 connections per host over HTTP/1.1. A hidden tab catches up when
   shown again. It also reconnects after proxy errors and when the server's pings stop.
@@ -91,9 +92,7 @@ own environment variables:
   message id. Replaying a run from its start never duplicates content. The "generating" state comes
   from broadcast `RUN_*` events, so every tab locks its message box and shows **Stop**.
 
-> The in-memory broker requires a **single** uvicorn worker. For multiple workers or replicas,
-> replace it with a Redis Streams implementation behind the same interface (see the implementation
-> plan).
+> Threads are live in one process only, so run a **single** uvicorn worker.
 
 ## Persistence
 
@@ -133,12 +132,9 @@ backend/
   app/
     agent.py              Pydantic AI agent + model selection (demo / provider strings / Foundry)
     settings.py           pydantic-settings; loads .env into the environment
-    api/threads.py        REST + SSE endpoints
-    streaming/broker.py   per-thread fan-out, sequence numbers, replay buffer
-    streaming/runner.py   background runs via AGUIAdapter, cancellation
+    main.py               FastAPI app: threadcast + SQLite store
     store/sqlite_store.py ConversationStore backend (SQLite)
-    store/repo.py         threads on top of the store
-  tests/                  fan-out + store tests
+  tests/                  store + app wiring tests
   scripts/e2e_two_tabs.py real HTTP/SSE end-to-end check
 frontend/src/app/
   core/                   SSE stream service, REST client, signal store
@@ -149,7 +145,7 @@ frontend/src/app/
 
 ```powershell
 cd backend
-uv run pytest                          # fan-out (two tabs, late joiner, reconnect, cancel, restart) + store contract
+uv run pytest                          # SQLite store contract + app wiring
 uv run python scripts/e2e_two_tabs.py  # real HTTP/SSE: two tabs + late joiner + 409
 
 cd ..\frontend
@@ -162,8 +158,8 @@ npm test -- --watch=false              # stream reconnection + event reducer
 
 - **About 6 visible windows per browser:** each visible tab holds one connection. Serving over HTTP/2
   lifts this limit.
-- **One worker only:** the broker is in memory (see above).
-- **No authentication:** there are no users or thread ownership checks. `ConversationStore` scopes
-  (`conversation_scope`) are ready for this.
+- **One worker only:** live threads are kept in memory (see above).
+- **No authentication:** anyone who can reach the app can read and delete every thread. threadcast
+  doesn't support per-user threads yet.
 - **Server restarts:** an answer still being generated during a restart is lost. Everything saved
   before it is kept.

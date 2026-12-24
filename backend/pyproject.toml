@@ -10,12 +10,15 @@ dependencies = [
     "pydantic-ai-slim[ag-ui,anthropic,openai]>=2.81.0",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.10",
-    "sse-starlette>=3.8.0",
+    "threadcast",
     "uvicorn[standard]>=0.57.0",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+threadcast = { git = "https://github.com/vincentrivet/threadcast" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
