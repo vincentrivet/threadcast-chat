@@ -1,0 +1,51 @@
+<aside class="sidebar" [class.collapsed]="collapsed()">
+  <div class="sidebar-top">
+    <button class="icon-btn" title="Close sidebar" (click)="toggleSidebar()">
+      <svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" /><path d="M7.5 3.5v13" /></svg>
+    </button>
+    <span class="brand">AI Chat</span>
+  </div>
+
+  <button class="new-chat" (click)="newChat()">
+    <span class="plus"><svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11" /></svg></span>
+    New chat
+  </button>
+
+  <nav class="threads">
+    @for (group of groups(); track group.label) {
+      <h3>{{ group.label }}</h3>
+      @for (t of group.threads; track t.id) {
+        <a [href]="'#' + t.id" [class.active]="t.id === selected()" [title]="t.title">
+          <span class="title">{{ t.title }}</span>
+          @if (t.active_run_id) {
+            <span class="running-dot" title="Generating…"></span>
+          }
+          <button class="del" title="Delete chat" (click)="remove(t, $event)">
+            <svg viewBox="0 0 20 20"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5h6.6L14 6" /></svg>
+          </button>
+        </a>
+      } 
+    } @empty {
+      <p class="no-threads">Your chats will appear here.</p>
+    }
+  </nav>
+</aside>
+
+<main>
+  @if (collapsed()) {
+    <div class="floating-controls">
+      <button class="icon-btn" title="Open sidebar" (click)="toggleSidebar()">
+        <svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" /><path d="M7.5 3.5v13" /></svg>
+      </button>
+      <button class="icon-btn" title="New chat" (click)="newChat()">
+        <svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11" /></svg>
+      </button>
+    </div>
+  }
+  <app-chat
+    [threadId]="selected()"
+    [title]="selectedTitle()"
+    (threadCreated)="onThreadCreated($event)"
+    (runStateChanged)="refresh()"
+  />
+</main>

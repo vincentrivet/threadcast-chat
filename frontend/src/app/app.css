@@ -1,0 +1,53 @@
+:host { display: flex; height: 100vh; overflow: hidden; }
+
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.icon-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+
+/* Sidebar */
+.sidebar {
+  width: 272px; flex-shrink: 0; display: flex; flex-direction: column;
+  background: var(--bg-sidebar); border-right: 0.5px solid var(--border);
+  transition: margin-left 0.22s ease, opacity 0.18s ease;
+}
+.sidebar.collapsed { margin-left: -272px; opacity: 0; pointer-events: none; }
+
+.sidebar-top { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.6rem 0.4rem; }
+.brand { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+
+.new-chat {
+  display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0.6rem 0.8rem; padding: 0.4rem 0.5rem;
+  border: 0; border-radius: 10px; background: transparent; color: var(--accent);
+  font-weight: 500; cursor: pointer; text-align: left;
+}
+.new-chat:hover { background: var(--bg-hover); }
+.plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; }
+.plus svg { width: 14px; height: 14px; stroke-width: 2; }
+
+.threads { flex: 1; overflow-y: auto; padding: 0 0.6rem 1rem; }
+.threads h3 { margin: 1rem 0.5rem 0.3rem; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.threads a {
+  position: relative; display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.42rem 0.5rem; border-radius: 8px; color: var(--text-soft); text-decoration: none; font-size: 0.875rem;
+}
+.threads a:hover { background: var(--bg-hover); }
+.threads a.active { background: var(--bg-active); color: var(--text); }
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.del {
+  display: none; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.del svg { width: 15px; height: 15px; }
+.threads a:hover .del { display: grid; }
+.del:hover { color: var(--danger); background: var(--bg); }
+.no-threads { margin: 1rem 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.running-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* Main */
+main { position: relative; flex: 1; min-width: 0; display: flex; }
+.floating-controls { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 2; display: flex; gap: 0.15rem; }

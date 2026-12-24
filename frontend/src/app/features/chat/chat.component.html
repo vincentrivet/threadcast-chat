@@ -1,0 +1,99 @@
+<ng-template #composer>
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    <textarea
+      #input
+      rows="1"
+      [placeholder]="isEmpty() ? 'How can I help you today?' : 'Reply…'"
+      [value]="draft()"
+      (input)="onInput($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      aria-label="Message"
+    ></textarea>
+    <div class="composer-bar">
+      <span class="hint">
+        @if (store.connection() === 'reconnecting') {
+          <span class="dot warn"></span> Reconnecting…
+        }
+      </span>
+      @if (store.running()) {
+        <button type="button" class="action stop" title="Stop response" (click)="stop()">
+          <svg viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="8" rx="1.5" /></svg>
+        </button>
+      } @else {
+        <button type="submit" class="action send" title="Send message" [disabled]="!canSend()">
+          <svg viewBox="0 0 20 20"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
+        </button>
+      }
+    </div>
+  </form>
+  @if (sendError() ?? store.error(); as err) {
+    <div class="error" role="alert">{{ err }}</div>
+  }
+</ng-template>
+
+@if (isEmpty()) {
+  <!-- Start screen: greeting + centered composer -->
+  <section class="welcome">
+    <h1>{{ greeting }}</h1>
+    <div class="column"><ng-container [ngTemplateOutlet]="composer" /></div>
+  </section>
+} @else {
+  <header class="chat-header">
+    <span class="chat-title">{{ title() || 'New chat' }}</span>
+  </header>
+
+  <div class="scroller" #scroller (scroll)="onScroll(scroller)">
+    <div class="column messages">
+      @for (m of store.messages(); track m.id) {
+        @if (m.role === 'user') {
+          <div class="user-row">
+            <div class="user-bubble">{{ m.content }}</div>
+          </div>
+        } @else {
+          <article class="assistant">
+            @for (t of m.toolCalls; track t.id) {
+              <details class="tool">
+                <summary>
+                  <svg viewBox="0 0 20 20"><path d="M12.5 4.5a3 3 0 0 0-3.9 3.9l-4.3 4.3a1.4 1.4 0 0 0 2 2l4.3-4.3a3 3 0 0 0 3.9-3.9l-1.8 1.8-1.6-.4-.4-1.6z" /></svg>
+                  <span>{{ t.name }}</span>
+                  @if (!t.done) { <em>running…</em> }
+                  <svg class="chev" viewBox="0 0 20 20"><path d="m7 8 3 3 3-3" /></svg>
+                </summary>
+                <div class="tool-body">
+                  <div class="tool-label">Input</div>
+                  <pre>{{ t.args || '{}' }}</pre>
+                  @if (t.result !== undefined) {
+                    <div class="tool-label">Result</div>
+                    <pre>{{ t.result }}</pre>
+                  }
+                </div>
+              </details>
+            }
+            @if (m.content) {
+              <div class="md" [innerHTML]="m.content | markdown"></div>
+            }
+            @if (!m.streaming && m.content && !(store.running() && m.id === lastMessageId())) {
+              <div class="msg-actions">
+                <button class="mini" (click)="copy(m)" [title]="copied() === m.id ? 'Copied' : 'Copy'">
+                  @if (copied() === m.id) {
+                    <svg viewBox="0 0 20 20"><path d="m5 10.5 3 3 7-7" /></svg>
+                  } @else {
+                    <svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="2" /><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" /></svg>
+                  }
+                </button>
+              </div>
+            }
+          </article>
+        }
+      }
+      @if (store.running()) {
+        <div class="thinking" aria-label="Generating"><span></span><span></span><span></span></div>
+      }
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="column"><ng-container [ngTemplateOutlet]="composer" /></div>
+    <p class="disclaimer">AI can make mistakes. Please double-check responses.</p>
+  </div>
+}

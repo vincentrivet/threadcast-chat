@@ -1,0 +1,19 @@
+# Dependencies & builds
+node_modules/
+dist/
+.angular/
+.venv/
+__pycache__/
+*.py[oc]
+.pytest_cache/
+
+# Secrets & local data
+.env
+*.db
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+
+# Tool runtime files
+.github/modernize/

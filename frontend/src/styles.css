@@ -1,0 +1,60 @@
+/* Warm, editorial theme in the spirit of the Claude chat interface. */
+:root {
+  --bg: #faf9f5;
+  --bg-sidebar: #f5f4ed;
+  --bg-hover: #ebe9e0;
+  --bg-active: #e6e3d9;
+  --bg-user: #f0eee6;
+  --surface: #ffffff;
+  --text: #141413;
+  --text-soft: #3d3d3a;
+  --muted: #73726c;
+  --border: #e5e2d9;
+  --border-strong: #d6d3c8;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #e0e7ff;
+  --accent-secondary: #3730a3;
+  --danger: #b4332a;
+  --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4', 'Tiempos Text', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace;
+  --radius: 12px;
+  --shadow-composer: 0 0.25rem 1.25rem rgba(20, 20, 19, 0.035), 0 0 0 0.5px rgba(20, 20, 19, 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+::selection { background: var(--accent-soft); }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+/* Rendered Markdown (bound via [innerHTML], so it can't use component-scoped styles). */
+.md { font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 0.9em; }
+.md h1, .md h2, .md h3, .md h4 { font-family: var(--font-serif); font-weight: 600; line-height: 1.3; margin: 1.4em 0 0.5em; }
+.md h1 { font-size: 1.5em; } .md h2 { font-size: 1.3em; } .md h3 { font-size: 1.12em; }
+.md ul, .md ol { margin: 0 0 0.9em; padding-left: 1.5em; }
+.md li { margin: 0.25em 0; }
+.md li::marker { color: var(--muted); }
+.md a { color: var(--accent); text-underline-offset: 2px; }
+.md strong { font-weight: 600; }
+.md blockquote { margin: 0 0 0.9em; padding-left: 1em; border-left: 3px solid var(--border-strong); color: var(--text-soft); }
+.md hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+.md code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-user); border: 0.5px solid var(--border); border-radius: 5px; padding: 0.1em 0.35em; }
+.md pre { background: #1f1e1d; color: #f5f4ef; border-radius: 10px; padding: 0.9em 1.1em; overflow-x: auto; margin: 0 0 1em; font-size: 0.85rem; line-height: 1.55; }
+.md pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.md table { border-collapse: collapse; margin: 0 0 1em; font-family: var(--font-ui); font-size: 0.9rem; }
+.md th, .md td { border-bottom: 1px solid var(--border); padding: 0.45em 0.8em; text-align: left; }
+.md th { font-weight: 600; }
