@@ -21,9 +21,8 @@ cd ..\frontend
 npm install
 ```
 
-> The backend installs [threadcast](https://github.com/vincentrivet/threadcast) from GitHub. While that
-> repository is private, `uv sync` needs git access to it. To move to its latest version, run
-> `uv lock --upgrade-package threadcast` in `backend`.
+> The backend installs [threadcast](https://github.com/vincentrivet/threadcast) from GitHub. To
+> move to its latest version, run `uv lock --upgrade-package threadcast` in `backend`.
 
 > If `uv run` fails with `uv trampoline failed to canonicalize script path`, the `.venv` launchers
 > point to a stale location (common when the project folder moves). Run
@@ -163,3 +162,7 @@ npm test -- --watch=false              # stream reconnection + event reducer
   doesn't support per-user threads yet.
 - **Server restarts:** an answer still being generated during a restart is lost. Everything saved
   before it is kept.
+
+## License
+
+[MIT](LICENSE)

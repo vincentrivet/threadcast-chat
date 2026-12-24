@@ -24,16 +24,6 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: backend
-      # Only needed while threadcast is private: the workflow's own token can't read other repositories.
-      - name: Give git access to threadcast
-        env:
-          TOKEN: ${{ secrets.THREADCAST_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            git config --global url."https://x-access-token:$TOKEN@github.com/vincentrivet/threadcast".insteadOf "https://github.com/vincentrivet/threadcast"
-          else
-            echo "::warning::The THREADCAST_TOKEN secret isn't set, so installing threadcast fails while it's private."
-          fi
       - run: uv sync --locked
       - run: uv run pytest
       - run: uv run python scripts/e2e_two_tabs.py
