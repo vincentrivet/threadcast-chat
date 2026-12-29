@@ -1141,7 +1141,7 @@ wheels = [
 [[package]]
 name = "threadcast"
 version = "0.1.0"
-source = { git = "https://github.com/vincentrivet/threadcast#66812dcbb3e4ef53b026c4bd8e9e55f45f057075" }
+source = { git = "https://github.com/vincentrivet/threadcast#0c06d86e6ef610cfd2eac86ef49c77029459ee96" }
 dependencies = [
     { name = "fastapi" },
     { name = "pydantic-ai-slim", extra = ["ag-ui"] },

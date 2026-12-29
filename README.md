@@ -159,9 +159,10 @@ npm test -- --watch=false              # stream reconnection + event reducer
   lifts this limit.
 - **One worker only:** live threads are kept in memory (see above).
 - **No authentication:** anyone who can reach the app can read and delete every thread. threadcast
-  doesn't support per-user threads yet.
-- **Server restarts:** an answer still being generated during a restart is lost. Everything saved
-  before it is kept.
+  supports per-user threads (`get_scope`), but this app has no login to tell it who the user is.
+- **Server restarts:** when the server stops, an answer still being generated is stopped and saved as
+  far as it got. If the process is killed instead, that answer is lost, along with the message that
+  asked for it. Everything saved before it is kept.
 
 ## License
 
